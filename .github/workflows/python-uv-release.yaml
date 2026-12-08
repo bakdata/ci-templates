@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-26.04
     # Map the job outputs to step outputs
     outputs:
-      release-version: ${{ steps.bump-version-release.outputs.release-version }}
+      release-version: ${{ steps.release-version.outputs.version }}
       old-version: ${{ steps.bump-version.outputs.old-version }}
 
     steps:
@@ -117,11 +117,18 @@ jobs:
 
       - name: Bump version release
         id: bump-version-release
+        if: ${{ inputs.bump-dev }}
         uses: $/actions/bump-version
         with:
           release-type: release
           allow-dirty: true
           working-directory: ${{ inputs.working-directory }}
+
+      - name: Resolve release version
+        id: release-version
+        env:
+          RELEASE_VERSION: ${{ steps.bump-version-release.outputs.release-version || steps.bump-version.outputs.release-version }}
+        run: echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Create single changelog
         id: build-changelog
@@ -130,7 +137,7 @@ jobs:
         with:
           github-token: ${{ secrets.github-token }}
           env: ${{ inputs.changelog-env }}
-          additional-cliff-args: --unreleased --tag ${{ steps.bump-version-release.outputs.release-version }}
+          additional-cliff-args: --unreleased --tag ${{ steps.release-version.outputs.version }}
 
       - name: Create changelog
         uses: $/actions/changelog-generate
@@ -139,13 +146,13 @@ jobs:
           github-token: ${{ secrets.github-token }}
           changelog-file: ${{ inputs.changelog-file }}
           env: ${{ inputs.changelog-env }}
-          additional-cliff-args: --tag ${{ steps.bump-version-release.outputs.release-version }}
+          additional-cliff-args: --tag ${{ steps.release-version.outputs.version }}
 
       - name: Commit and push changes including .bumpversion.cfg file
         uses: $/actions/commit-and-push
         with:
           ref: ${{ github.event.repository.default_branch }}
-          commit-message: "chore(release): ${{ inputs.bump-dev && steps.latest-tag.outputs.version || steps.bump-version.outputs.old-version }} → ${{ steps.bump-version-release.outputs.release-version }}"
+          commit-message: "chore(release): ${{ inputs.bump-dev && steps.latest-tag.outputs.version || steps.bump-version.outputs.old-version }} → ${{ steps.release-version.outputs.version }}"
           github-username: ${{ secrets.github-username }}
           github-email: ${{ secrets.github-email }}
           github-token: ${{ secrets.github-token }}
@@ -154,11 +161,11 @@ jobs:
       - name: Tag and release
         uses: $/actions/tag-and-release
         with:
-          tag: "${{ steps.bump-version-release.outputs.release-version }}"
+          tag: "${{ steps.release-version.outputs.version }}"
           github-username: ${{ secrets.github-username }}
           github-email: ${{ secrets.github-email }}
           github-token: ${{ secrets.github-token }}
-          release-title: "${{ steps.bump-version-release.outputs.release-version }}"
+          release-title: "${{ steps.release-version.outputs.version }}"
           release-body: "${{ steps.build-changelog.outputs.changelog }}"
 
       - name: Prepare development version
