@@ -16,6 +16,7 @@ inputs:
   github-email:
     description: "Deprecated, unused."
     required: false
+    deprecationMessage: "github-email is no longer used and will be removed in the next major version."
   github-token:
     description: "The GitHub token for creating the tag and release."
     required: true
