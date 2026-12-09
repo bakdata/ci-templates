@@ -12,6 +12,7 @@ inputs:
   github-username:
     description: "Deprecated, unused."
     required: false
+    deprecationMessage: "github-username is no longer used and will be removed in the next major version."
   github-email:
     description: "Deprecated, unused."
     required: false
