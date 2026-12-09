@@ -19,6 +19,8 @@ steps:
     uses: bakdata/ci-templates/actions/tag-and-release@main
     with:
       tag: "1.0.0"
+      commit-sha: ${{ github.sha }}
+      github-token: ${{ secrets.GH_TOKEN }}
       release-title: "This should be the title for the GitHub release"
       release-body: "This should be on the text part of the GitHub release"
 ```
@@ -29,14 +31,15 @@ steps:
 
 <!-- AUTO-DOC-INPUT:START - Do not remove or modify this section -->
 
-| INPUT           | TYPE   | REQUIRED | DEFAULT | DESCRIPTION                                        |
-| --------------- | ------ | -------- | ------- | -------------------------------------------------- |
-| github-email    | string | true     |         | The GitHub email for committing the changes.       |
-| github-token    | string | true     |         | The GitHub token for committing the changes.       |
-| github-username | string | true     |         | The GitHub username for committing the changes.    |
-| release-body    | string | false    |         | Description for the GitHub release.                |
-| release-title   | string | true     |         | Title for the GitHub release.                      |
-| tag             | string | true     |         | The version of the tag to be released, e.g. 1.0.0. |
+| INPUT           | TYPE   | REQUIRED | DEFAULT | DESCRIPTION                                                                  |
+| --------------- | ------ | -------- | ------- | ---------------------------------------------------------------------------- |
+| commit-sha      | string | false    |         | Commit SHA to create the tag on. Defaults to the head of the default branch. |
+| github-email    | string | false    |         | Deprecated, unused.                                                          |
+| github-token    | string | true     |         | The GitHub token for creating the tag and release.                           |
+| github-username | string | false    |         | Deprecated, unused.                                                          |
+| release-body    | string | false    |         | Description for the GitHub release.                                          |
+| release-title   | string | true     |         | Title for the GitHub release.                                                |
+| tag             | string | true     |         | The version of the tag to be released, e.g. 1.0.0.                           |
 
 <!-- AUTO-DOC-INPUT:END -->
 
