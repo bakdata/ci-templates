@@ -5,14 +5,18 @@ inputs:
   tag:
     description: "The version of the tag to be released, e.g. 1.0.0."
     required: true
+  commit-sha:
+    description: "Commit SHA to create the tag on. Defaults to the head of the default branch."
+    default: ""
+    required: false
   github-username:
-    description: "The GitHub username for committing the changes."
-    required: true
+    description: "Deprecated, unused."
+    required: false
   github-email:
-    description: "The GitHub email for committing the changes."
-    required: true
+    description: "Deprecated, unused."
+    required: false
   github-token:
-    description: "The GitHub token for committing the changes."
+    description: "The GitHub token for creating the tag and release."
     required: true
   release-title:
     description: "Title for the GitHub release."
@@ -25,18 +29,12 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Create tag
-      run: |
-        git config --local user.name ${{ inputs.github-username }}
-        git config --local user.email ${{ inputs.github-email }}
-        git tag ${{ inputs.tag }}
-      shell: bash
-
     - name: Create Release
       uses: softprops/action-gh-release@v3.0.3
       with:
         token: ${{ inputs.github-token }}
         tag_name: "${{ inputs.tag }}"
+        target_commitish: ${{ inputs.commit-sha }}
         name: ${{ inputs.release-title }}
         body: ${{ inputs.release-body }}
         draft: false
