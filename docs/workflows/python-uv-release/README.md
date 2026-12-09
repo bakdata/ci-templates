@@ -1,6 +1,7 @@
 # Description of python-uv-release reusable Workflow
 
 This workflow will bump the version of your Python project, create a Git tag, and make a release of your project on GitHub. Moreover, this workflow allows you to add a CHANGELOG.md automatically if you wish to do so.
+The release is built from the commit that triggered the caller workflow (`github.sha`) and pushed to its branch (`github.ref_name`). This allows releasing from branches other than the default branch, e.g. a hotfix branch. The push fails if the branch moved in the meantime.
 In the following, you will first find the necessary prerequisites to set up the workflow. Next, you will find the
 documentation of the input, secret, and output parameters. In the end, you find a small example of how to use this
 workflow.
@@ -34,7 +35,6 @@ jobs:
     uses: bakdata/ci-templates/.github/workflows/python-uv-release.yaml@main
     with:
       release-type: patch # (Required)
-      ref: my-awesome-ref # (Optional) if not set the ${{ github.event.repository.default_branch }} will fill the value. In this case the changes will be pushed to my-awesome-ref
       version-file: .tool-versions # (Optional) Default value is `.tool-versions`. The `uv` and `python` entries of this file select the versions to install
       python-version: 3.11 # (Optional) Overrides the Python version from `version-file`. In this case uv is installed with Python 3.11
       uv-version: "0.5.11" # (Optional) Overrides the uv version from `version-file`. In this case uv version 0.5.11 is installed
